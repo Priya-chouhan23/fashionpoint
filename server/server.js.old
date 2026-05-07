@@ -1,0 +1,75 @@
+﻿const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const dotenv = require('dotenv');
+
+dotenv.config();
+
+const app = express();
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Serve uploaded images statically
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Test route - MUST be before other routes
+app.get('/api/test', (req, res) => {
+    res.json({ 
+        success: true, 
+        message: 'Backend is running!',
+        timestamp: new Date()
+    });
+});
+
+// Health check route
+app.get('/api/health', (req, res) => {
+    res.status(200).json({ 
+        status: 'OK', 
+        server: 'running',
+        uptime: process.uptime()
+    });
+});
+
+// Try to import routes, but handle errors gracefully
+let authRoutes, imageRoutes;
+
+try {
+    authRoutes = require('./routes/auth');
+    console.log('✓ Auth routes loaded');
+} catch (error) {
+    console.log('✗ Auth routes not found:', error.message);
+    authRoutes = express.Router();
+    authRoutes.get('/', (req, res) => res.json({ message: 'Auth routes placeholder' }));
+}
+
+try {
+    imageRoutes = require('./routes/images');
+    console.log('✓ Image routes loaded');
+} catch (error) {
+    console.log('✗ Image routes not found:', error.message);
+    imageRoutes = express.Router();
+    imageRoutes.get('/', (req, res) => res.json({ message: 'Image routes placeholder' }));
+}
+
+// Use routes
+app.use('/api/auth', authRoutes);
+app.use('/api/images', imageRoutes);
+
+// 404 handler for undefined routes
+app.use((req, res) => {
+    res.status(404).json({ 
+        error: 'Route not found',
+        requestedUrl: req.url 
+    });
+});
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+    console.log(`\n✅ Server running on port ${PORT}`);
+    console.log(`📍 http://localhost:${PORT}`);
+    console.log(`🧪 Test: http://localhost:${PORT}/api/test\n`);
+});
