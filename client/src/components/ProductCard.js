@@ -4,7 +4,7 @@ import { FaHeart, FaShoppingCart, FaStar, FaStarHalfAlt, FaRegStar } from 'react
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
-const ProductCard = ({ product, onAddToCart, onAddToWishlist }) => {
+const ProductCard = ({ product }) => {
     const [isHovered, setIsHovered] = useState(false);
     const navigate = useNavigate();
 
@@ -29,6 +29,72 @@ const ProductCard = ({ product, onAddToCart, onAddToWishlist }) => {
     const discount = product.discounted_price 
         ? Math.round(((product.price - product.discounted_price) / product.price) * 100)
         : 0;
+
+    // FIXED: Add to wishlist function
+    const addToWishlist = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        
+        console.log('Adding to wishlist:', product.name);
+        
+        // Get existing wishlist
+        let wishlist = [];
+        const savedWishlist = localStorage.getItem('wishlist');
+        
+        if (savedWishlist && savedWishlist !== 'undefined') {
+            try {
+                wishlist = JSON.parse(savedWishlist);
+                if (!Array.isArray(wishlist)) {
+                    wishlist = [];
+                }
+            } catch(e) {
+                wishlist = [];
+            }
+        }
+        
+        // Check if already in wishlist
+        const exists = wishlist.some(item => item.id === product.id);
+        if (exists) {
+            toast.error('Item already in wishlist');
+            return;
+        }
+        
+        // Add to wishlist
+        wishlist.push(product);
+        localStorage.setItem('wishlist', JSON.stringify(wishlist));
+        
+        console.log('Wishlist now has:', wishlist.length, 'items');
+        toast.success('Added to wishlist!');
+    };
+
+    // Add to cart
+    const addToCart = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        
+        let cart = [];
+        const savedCart = localStorage.getItem('cart');
+        if (savedCart && savedCart !== 'undefined') {
+            try {
+                cart = JSON.parse(savedCart);
+                if (!Array.isArray(cart)) {
+                    cart = [];
+                }
+            } catch(e) {
+                cart = [];
+            }
+        }
+        
+        const existing = cart.find(item => item.id === product.id);
+        if (existing) {
+            existing.quantity += 1;
+        } else {
+            cart.push({ ...product, quantity: 1 });
+        }
+        
+        localStorage.setItem('cart', JSON.stringify(cart));
+        toast.success(`${product.name} added to cart!`);
+    };
 
     return (
         <motion.div
@@ -66,7 +132,7 @@ const ProductCard = ({ product, onAddToCart, onAddToWishlist }) => {
             )}
 
             <button
-                onClick={(e) => { e.stopPropagation(); onAddToWishlist(product.id); }}
+                onClick={addToWishlist}
                 style={{
                     position: 'absolute',
                     top: '10px',
@@ -74,17 +140,20 @@ const ProductCard = ({ product, onAddToCart, onAddToWishlist }) => {
                     background: 'white',
                     border: 'none',
                     borderRadius: '50%',
-                    width: '35px',
-                    height: '35px',
+                    width: '38px',
+                    height: '38px',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    zIndex: 1,
-                    boxShadow: '0 2px 5px rgba(0,0,0,0.1)'
+                    zIndex: 2,
+                    boxShadow: '0 2px 5px rgba(0,0,0,0.2)',
+                    transition: 'transform 0.2s'
                 }}
+                onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
+                onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
             >
-                <FaHeart color="#FF476C" />
+                <FaHeart color="#FF476C" size={18} />
             </button>
 
             <div style={{ position: 'relative', overflow: 'hidden', height: '300px' }}>
@@ -103,13 +172,13 @@ const ProductCard = ({ product, onAddToCart, onAddToWishlist }) => {
 
             <div style={{ padding: '15px' }}>
                 <h3 style={{ fontSize: '16px', marginBottom: '5px', color: '#333' }}>{product.name}</h3>
-                <p style={{ color: '#666', fontSize: '12px', marginBottom: '8px' }}>{product.brand}</p>
+                <p style={{ color: '#666', fontSize: '12px', marginBottom: '8px' }}>{product.brand || 'Fashion Hub'}</p>
                 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '8px' }}>
                     <div style={{ display: 'flex', gap: '2px' }}>
-                        {renderRating(product.rating || 0)}
+                        {renderRating(product.rating || 4.0)}
                     </div>
-                    <span style={{ fontSize: '12px', color: '#666' }}>({product.rating_count || 0})</span>
+                    <span style={{ fontSize: '12px', color: '#666' }}>({product.rating_count || 100})</span>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
@@ -132,7 +201,7 @@ const ProductCard = ({ product, onAddToCart, onAddToWishlist }) => {
                 <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    onClick={(e) => { e.stopPropagation(); onAddToCart(product); }}
+                    onClick={addToCart}
                     style={{
                         width: '100%',
                         padding: '10px',

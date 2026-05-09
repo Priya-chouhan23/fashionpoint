@@ -44,24 +44,24 @@ const Navbar = () => {
     ];
 
     // Category dropdowns
-    const categories = {
-        Women: [
-            { name: 'Dresses & Tunics', path: '/category/women-dresses' },
-            { name: 'Tops & Kurtis', path: '/category/women-tops' },
-            { name: 'Kurtis & Suits', path: '/category/women-kurtis' },
-        ],
-        Men: [
-            { name: 'Shirts & Jeans', path: '/category/men-shirts' },
-            { name: 'T-Shirts & Shorts', path: '/category/men-tshirts' },
-            { name: 'Kurtas & Pajamas', path: '/category/men-kurtas' },
-        ],
-        Kids: [
-            { name: 'Girls Dresses', path: '/category/girls-dresses' },
-            { name: 'Boys T-Shirts', path: '/category/boys-tshirts' },
-            { name: 'Shorts & Sets', path: '/category/kids-shorts' },
-        ],
-    };
-
+   const categories = {
+    Women: [
+        { name: 'Dresses & Tunics', path: '/category/women/dresses-tunics' },
+        { name: 'Tops & Kurtis', path: '/category/women/tops-kurtis' },
+        { name: 'Kurtis & Suits', path: '/category/women/kurtis-suits' },
+    ],
+    Men: [
+        { name: 'Shirts & Jeans', path: '/category/men/shirts-jeans' },
+        { name: 'T-Shirts & Shorts', path: '/category/men/tshirts-shorts' },
+        { name: 'Kurtas & Pajama', path: '/category/men/kurtas-pajama' },
+    ],
+    Kids: [
+        { name: 'Girls Dresses', path: '/category/girls/dresses' },
+        { name: 'Boys T-Shirts', path: '/category/boys/tshirts' },
+        { name: 'Shorts & Sets', path: '/category/kids/shorts-sets' },
+    ],
+};
+        
     const toggleDropdown = (dropdown) => {
         setOpenDropdown(openDropdown === dropdown ? null : dropdown);
     };
