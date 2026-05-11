@@ -2,6 +2,7 @@
 const cors = require('cors');
 const path = require('path');
 const dotenv = require('dotenv');
+const paymentRoutes = require('./routes/payment');
 
 dotenv.config();
 
@@ -21,7 +22,8 @@ app.use(express.urlencoded({ extended: true }));
 
 // Serve uploaded images
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
+// Add this with your other app.use statements
+app.use('/api/payment', paymentRoutes);
 // Routes
 const authRoutes = require('./routes/auth');
 const imageRoutes = require('./routes/images');

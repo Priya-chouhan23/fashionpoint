@@ -4,7 +4,7 @@ import { FaHeart, FaShoppingCart, FaStar, FaStarHalfAlt, FaRegStar } from 'react
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
-const ProductCard = ({ product, onAddToCart, onAddToWishlist }) => {
+const ProductCard = ({ product }) => {
     const [isHovered, setIsHovered] = useState(false);
     const navigate = useNavigate();
 
@@ -29,6 +29,63 @@ const ProductCard = ({ product, onAddToCart, onAddToWishlist }) => {
     const discount = product.discounted_price 
         ? Math.round(((product.price - product.discounted_price) / product.price) * 100)
         : 0;
+
+    // ========== FIXED WISHLIST FUNCTION ==========
+    const addToWishlist = (e) => {
+    e.stopPropagation();
+    
+    console.log('Adding to wishlist:', product.name);
+    console.log('Product ID:', product.id);
+    
+    // Get existing wishlist
+    let wishlist = localStorage.getItem('wishlist');
+    console.log('Current wishlist from storage:', wishlist);
+    
+    if (!wishlist || wishlist === 'undefined') {
+        wishlist = [];
+    } else {
+        wishlist = JSON.parse(wishlist);
+    }
+    
+    // Check if product already in wishlist
+    const exists = wishlist.some(item => item.id === product.id);
+    if (exists) {
+        toast.error('Item already in wishlist');
+        return;
+    }
+    
+    // Add product
+    wishlist.push(product);
+    localStorage.setItem('wishlist', JSON.stringify(wishlist));
+    toast.success('Added to wishlist!');
+    
+    // Verify it was saved
+    const saved = localStorage.getItem('wishlist');
+    console.log('Saved wishlist:', saved);
+    console.log('Wishlist now has:', wishlist.length, 'items');
+};
+
+    // ========== ADD TO CART FUNCTION ==========
+    const addToCart = (e) => {
+        e.stopPropagation();
+        
+        let cart = localStorage.getItem('cart');
+        if (!cart) {
+            cart = [];
+        } else {
+            cart = JSON.parse(cart);
+        }
+        
+        const existing = cart.find(item => item.id === product.id);
+        if (existing) {
+            existing.quantity += 1;
+        } else {
+            cart.push({ ...product, quantity: 1 });
+        }
+        
+        localStorage.setItem('cart', JSON.stringify(cart));
+        toast.success(`${product.name} added to cart!`);
+    };
 
     return (
         <motion.div
@@ -65,8 +122,9 @@ const ProductCard = ({ product, onAddToCart, onAddToWishlist }) => {
                 </div>
             )}
 
+            {/* Wishlist Heart Button - Now using addToWishlist function */}
             <button
-                onClick={(e) => { e.stopPropagation(); onAddToWishlist(product.id); }}
+                onClick={addToWishlist}
                 style={{
                     position: 'absolute',
                     top: '10px',
@@ -129,10 +187,11 @@ const ProductCard = ({ product, onAddToCart, onAddToWishlist }) => {
                     )}
                 </div>
 
+                {/* Add to Cart Button */}
                 <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    onClick={(e) => { e.stopPropagation(); onAddToCart(product); }}
+                    onClick={addToCart}
                     style={{
                         width: '100%',
                         padding: '10px',
